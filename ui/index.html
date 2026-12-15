@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ipc: http://ipc.localhost; img-src 'self' https: data:; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>ModSentinel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Translation: data-es (text), data-es-ph (placeholder), data-es-title (tooltip). English is the base text. -->
+  <nav class="sidebar">
+    <div class="brand">ModSentinel</div>
+    <button class="nav active" data-tab="bot"><span class="dot" id="dot-bot"></span><span data-es="Bot de Discord">Discord Bot</span></button>
+    <button class="nav" data-tab="notifier"><span class="dot" id="dot-notifier"></span>CurseForge</button>
+    <button class="nav" data-tab="message"><span class="dot static"></span><span data-es="Diseño del mensaje">Message design</span></button>
+    <button class="nav nav-settings" data-tab="settings"><span class="gear">⚙</span><span data-es="Configuración">Settings</span></button>
+    <div class="saved" id="saved"></div>
+  </nav>
+
+  <main>
+    <!-- ================= BOT ================= -->
+    <section class="tab active" id="tab-bot">
+      <header>
+        <div>
+          <h1 data-es="Bot de Discord">Discord Bot</h1>
+          <p class="sub" data-es="Moderación con comandos <code>/ban</code> <code>/kick</code> <code>/timeout</code> <code>/role</code>… y anti-spam automático.">Moderation with <code>/ban</code> <code>/kick</code> <code>/timeout</code> <code>/role</code>… commands and automatic anti-spam.</p>
+        </div>
+        <div class="actions">
+          <span class="pill" id="pill-bot"></span>
+          <button class="btn green" data-start="bot" data-es="▶ Iniciar">▶ Start</button>
+          <button class="btn red" data-stop="bot" data-es="■ Detener">■ Stop</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <h2 data-es="Conexión">Connection</h2>
+          <label><span data-es="Token del bot">Bot token</span>
+            <span class="row"><input type="password" data-key="DISCORD_TOKEN" placeholder="Paste the token here" data-es-ph="Pega aquí el token"><button class="ghost" data-reveal>👁</button></span>
+            <a data-open="https://discord.com/developers/applications" data-es="¿Dónde lo consigo?">Where do I get it?</a>
+          </label>
+          <label><span data-es="ID del servidor">Server ID</span>
+            <input data-key="GUILD_ID" placeholder="E.g. 123456789012345678" data-es-ph="Ej: 123456789012345678">
+            <small data-es="Discord → Ajustes → Avanzado → Modo desarrollador. Luego clic derecho a tu servidor → Copiar ID.">Discord → Settings → Advanced → Developer Mode. Then right-click your server → Copy ID.</small>
+          </label>
+          <label><span data-es="ID del canal de registros <em>(opcional)</em>">Log channel ID <em>(optional)</em></span>
+            <input data-key="LOG_CHANNEL_ID" placeholder="Where the bot logs what moderators do" data-es-ph="Donde el bot anota lo que hacen los moderadores">
+          </label>
+          <label class="check"><input type="checkbox" data-key="AUTOSTART_BOT"> <span data-es="Encender el bot al abrir la app">Turn the bot on when the app opens</span></label>
+        </div>
+
+        <div class="card">
+          <h2>Anti-spam</h2>
+          <div class="two">
+            <label><span data-es="Mensajes máx.">Max. messages</span><input type="number" min="2" data-key="SPAM_MAX_MESSAGES"></label>
+            <label><span data-es="En segundos">In seconds</span><input type="number" min="1" data-key="SPAM_INTERVAL_SECONDS"></label>
+            <label><span data-es="Minutos de silencio">Timeout minutes</span><input type="number" min="1" data-key="SPAM_TIMEOUT_MINUTES"></label>
+            <label><span data-es="Menciones máx.">Max. mentions</span><input type="number" min="1" data-key="MAX_MENTIONS"></label>
+          </div>
+          <label class="check"><input type="checkbox" data-key="BLOCK_INVITES"> <span data-es="Borrar invitaciones a otros servidores">Delete invites to other servers</span></label>
+          <label><span data-es="Palabras prohibidas">Banned words</span>
+            <input data-key="BANNED_WORDS" placeholder="separated, by, commas" data-es-ph="separadas, por, comas">
+          </label>
+          <small><span data-es="Los cambios se aplican al reiniciar el bot.">Changes apply when the bot restarts.</span> <a data-restart="bot" data-es="Reiniciar ahora">Restart now</a></small>
+        </div>
+      </div>
+
+      <div class="card console-card">
+        <div class="console-head">
+          <h2 data-es="Consola">Console</h2>
+          <span class="actions">
+            <button class="ghost small" data-clear="bot" data-es="Limpiar">Clear</button>
+            <button class="ghost small" data-console-toggle></button>
+          </span>
+        </div>
+        <pre class="console" id="log-bot"></pre>
+      </div>
+    </section>
+
+    <!-- ================= CURSEFORGE ================= -->
+    <section class="tab" id="tab-notifier">
+      <header>
+        <div>
+          <h1 data-es="Avisos de CurseForge">CurseForge alerts</h1>
+          <p class="sub" data-es="Cuando un proyecto de la lista (de cualquier juego de CurseForge) publica una versión nueva, se avisa en tu canal de Discord.">When a project on the list (from any CurseForge game) releases a new version, it's posted to your Discord channel.</p>
+        </div>
+        <div class="actions">
+          <span class="pill" id="pill-notifier"></span>
+          <button class="btn blue" data-test data-es="🧪 Probar">🧪 Test</button>
+          <button class="btn green" data-start="notifier" data-es="▶ Iniciar">▶ Start</button>
+          <button class="btn red" data-stop="notifier" data-es="■ Detener">■ Stop</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <h2>CurseForge</h2>
+          <label>API key
+            <span class="row"><input type="password" data-key="CF_API_KEY" placeholder="Paste your API key here" data-es-ph="Pega aquí tu API key"><button class="ghost" data-reveal>👁</button></span>
+            <a data-open="https://console.curseforge.com/" data-es="¿Dónde la consigo?">Where do I get it?</a>
+          </label>
+          <label><span data-es="Revisar cada (minutos)">Check every (minutes)</span>
+            <input type="number" min="1" data-key="CHECK_INTERVAL_MINUTES">
+          </label>
+          <label><span data-es="Minutos entre avisos (mín. 1)">Minutes between alerts (min. 1)</span>
+            <input type="number" min="1" data-key="SEND_GAP_MINUTES">
+          </label>
+          <label class="check"><input type="checkbox" data-key="AUTOSTART_NOTIFIER"> <span data-es="Encender los avisos al abrir la app">Turn alerts on when the app opens</span></label>
+        </div>
+
+        <div class="card">
+          <h2>Discord</h2>
+          <label><span data-es="URL del webhook del canal">Channel webhook URL</span>
+            <span class="row"><input type="password" data-key="DISCORD_WEBHOOK_URL" placeholder="https://discord.com/api/webhooks/..."><button class="ghost" data-reveal>👁</button></span>
+            <small data-es="En Discord: Editar canal → Integraciones → Webhooks → Nuevo webhook → Copiar URL del webhook.">In Discord: Edit channel → Integrations → Webhooks → New webhook → Copy webhook URL.</small>
+          </label>
+          <label><span data-es="Nombre que se ve en Discord">Name shown in Discord</span>
+            <input data-tpl="username" placeholder="E.g. Mod Updates" data-es-ph="Ej: Mod Updates">
+          </label>
+          <label><span data-es="Foto que se ve en Discord <em>(URL de imagen, opcional)</em>">Picture shown in Discord <em>(image URL, optional)</em></span>
+            <input data-tpl="avatar_url" placeholder="https://...">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="console-head">
+          <h2><span data-es="Lista de mods">Mod list</span> <span class="count" id="mod-count"></span></h2>
+          <span class="actions">
+            <span class="seg">
+              <button class="ghost small" data-view="list" title="List" data-es-title="Lista">☰</button>
+              <button class="ghost small" data-view="compact" title="Compact" data-es-title="Compacto">▦</button>
+            </span>
+            <button class="ghost small" id="mod-refresh" data-es="🔄 Actualizar todos">🔄 Refresh all</button>
+          </span>
+        </div>
+        <div class="row">
+          <input id="mod-input" placeholder="Paste the project ID (e.g. 1557949) — you can paste several separated by commas" data-es-ph="Pega la ID del mod (ej: 1557949) — puedes pegar varias separadas por comas">
+          <button class="btn green" id="mod-add" data-es="➕ Agregar">➕ Add</button>
+        </div>
+        <small data-es="La ID está en la página del proyecto en CurseForge, recuadro “About Project” → Project ID. La primera vez solo se memoriza la versión actual; se avisa a partir de la siguiente.">The ID is on the project's CurseForge page, “About Project” box → Project ID. The first time only the current version is remembered; alerts start from the next one.</small>
+        <div class="mod-list" id="mod-list"></div>
+      </div>
+
+      <div class="card console-card">
+        <div class="console-head">
+          <h2 data-es="Consola">Console</h2>
+          <span class="actions">
+            <button class="ghost small" data-clear="notifier" data-es="Limpiar">Clear</button>
+            <button class="ghost small" data-console-toggle></button>
+          </span>
+        </div>
+        <pre class="console" id="log-notifier"></pre>
+      </div>
+    </section>
+
+    <!-- ================= MESSAGE ================= -->
+    <section class="tab" id="tab-message">
+      <header>
+        <div>
+          <h1 data-es="Diseño del mensaje">Message design</h1>
+          <p class="sub"><span data-es="Variables:">Variables:</span> <code>{mod}</code> <code>{version}</code> <code>{game}</code> <code>{projectType}</code> <code>{gameVersions}</code>
+            <code>{loaders}</code> <code>{environment}</code> <code>{type}</code> <code>{changelog}</code> <code>{url}</code></p>
+        </div>
+        <div class="actions">
+          <button class="ghost small" id="tpl-reset" title="Back to the original design (keeps your name and picture)" data-es-title="Vuelve al diseño original en inglés (mantiene tu nombre y foto)" data-es="↺ Restablecer diseño">↺ Reset design</button>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <div class="two">
+            <label><span data-es="Nombre que se ve en Discord">Name shown in Discord</span><input data-tpl="username"></label>
+            <label>Color<input type="color" data-tpl="color"></label>
+          </div>
+          <label><span data-es="Foto que se ve en Discord (URL de imagen, opcional)">Picture shown in Discord (image URL, optional)</span><input data-tpl="avatar_url" placeholder="https://..."></label>
+          <label><span data-es="Texto encima del mensaje (ej: @everyone)">Text above the message (e.g. @everyone)</span><input data-tpl="content"></label>
+          <label><span data-es="Título">Title</span><input data-tpl="title"></label>
+          <label><span data-es="Cuerpo">Body</span><textarea rows="9" data-tpl="description"></textarea></label>
+          <label><span data-es="Pie">Footer</span><input data-tpl="footer"></label>
+        </div>
+
+        <div class="card preview-card">
+          <h2 data-es="Vista previa">Preview</h2>
+          <div class="msg">
+            <div class="avatar" id="pv-avatar"></div>
+            <div class="msg-body">
+              <div class="msg-name"><span id="pv-name"></span><span class="tag">APP</span></div>
+              <div id="pv-content"></div>
+              <div class="embed" id="pv-embed">
+                <div class="embed-text">
+                  <div class="embed-title" id="pv-title"></div>
+                  <div class="embed-desc" id="pv-desc"></div>
+                  <div class="embed-foot" id="pv-foot"></div>
+                </div>
+                <div class="embed-thumb" id="pv-thumb">🧩</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="tab" id="tab-settings">
+      <header>
+        <div>
+          <h1 data-es="Configuración">Settings</h1>
+          <p class="sub" data-es="Opciones generales de la aplicación.">General app options.</p>
+        </div>
+      </header>
+
+      <div class="grid">
+        <div class="card">
+          <h2>General</h2>
+          <label><span data-es="Idioma">Language</span>
+            <select data-key="APP_LANG">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="open-at-login"> <span data-es="Iniciar con Windows">Start with Windows</span></label>
+          <label class="check sub-option"><input type="checkbox" data-key="START_HIDDEN"> <span data-es="Empezar escondida en la bandeja (sin abrir la ventana)">Start hidden in the tray (without opening the window)</span></label>
+          <label class="check"><input type="checkbox" data-key="CLOSE_TO_TRAY"> <span data-es="Al cerrar la ventana, esconderla en la bandeja (íconos ocultos) en vez de salir">Closing the window hides it in the tray (hidden icons) instead of quitting</span></label>
+          <small data-es="Para salir del todo: clic derecho en el ícono de la bandeja → Salir.">To quit for real: right-click the tray icon → Quit.</small>
+        </div>
+
+        <div class="card">
+          <h2 data-es="Seguridad">Security</h2>
+          <ul class="facts">
+            <li data-es="Tu token, API key y webhook se guardan cifrados con tu cuenta de Windows.">Your token, API key and webhook are saved encrypted with your Windows account.</li>
+            <li data-es="La app no abre puertos ni acepta conexiones: nadie puede entrar a tu PC a través de ella.">The app opens no ports and accepts no connections: nobody can get into your PC through it.</li>
+            <li data-es="Solo se conecta a Discord y CurseForge. Los enlaces se abren en tu navegador.">It only connects to Discord and CurseForge. Links open in your browser.</li>
+            <li data-es="Nunca compartas tu token: quien lo tenga controla tu bot.">Never share your token: whoever has it controls your bot.</li>
+          </ul>
+          <small id="version"></small>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

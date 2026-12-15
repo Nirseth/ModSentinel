@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env
+state.json
+errores/
+legal/
+src-tauri/target/
+src-tauri/gen/

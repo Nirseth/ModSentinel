@@ -1,0 +1,9 @@
+{
+  "username": "Mod Updates",
+  "avatar_url": "",
+  "content": "",
+  "title": "🚀 {mod} has been updated!",
+  "description": "**New version:** `{version}`\n**Type:** {projectType}\n**Game:** {game}\n**Game version:** {gameVersions}\n**Loader:** {loaders}\n**Environment:** {environment}\n**Release:** {type}\n\n**📋 Changelog:**\n{changelog}\n\n**[📥 Download on CurseForge]({url})**",
+  "color": "#f16436",
+  "footer": "CurseForge"
+}
